@@ -473,6 +473,65 @@ export const useMusicPlayer = () => {
     });
   }, []);
 
+  // Sync track metadata and playback state with the OS lock screen / media keys
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    if (!state.currentTrack) {
+      navigator.mediaSession.metadata = null;
+      navigator.mediaSession.playbackState = 'none';
+      return;
+    }
+
+    const artwork = state.currentTrack.thumbnailUrl
+      ? [{ src: state.currentTrack.thumbnailUrl, sizes: '512x512', type: 'image/jpeg' }]
+      : [];
+
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: state.currentTrack.title,
+      artist: state.currentTrack.artist,
+      album: state.currentTrack.album || "Karan's iPod",
+      artwork,
+    });
+    navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
+  }, [state.currentTrack, state.isPlaying]);
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    const ms = navigator.mediaSession;
+    const handlers: Array<[MediaSessionAction, MediaSessionActionHandler | null]> = [
+      ['play', () => ytPlayerRef.current?.playVideo?.()],
+      ['pause', () => ytPlayerRef.current?.pauseVideo?.()],
+      ['nexttrack', nextTrack],
+      ['previoustrack', prevTrack],
+      [
+        'seekto',
+        (details) => {
+          if (typeof details.seekTime === 'number') {
+            seekTo(details.seekTime);
+          }
+        },
+      ],
+    ];
+
+    for (const [action, handler] of handlers) {
+      try {
+        ms.setActionHandler(action, handler);
+      } catch {
+        // Ignore unsupported actions in older browsers
+      }
+    }
+
+    return () => {
+      for (const [action] of handlers) {
+        try {
+          ms.setActionHandler(action, null);
+        } catch {
+          // Ignore unsupported actions in older browsers
+        }
+      }
+    };
+  }, [nextTrack, prevTrack, seekTo]);
+
   return {
     ...state,
     playSong,
