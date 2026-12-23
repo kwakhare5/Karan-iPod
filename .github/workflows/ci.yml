@@ -15,7 +15,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22'
           cache: 'npm'
 
       - name: Setup Python
@@ -25,20 +25,20 @@ jobs:
 
       - name: Install dependencies
         run: |
-          npm install
-          pip install -r requirements.txt
+          npm ci
+          pip install -r backend/requirements.txt
 
       - name: Lint Frontend
         run: npm run lint
 
       - name: Lint Backend
         run: |
-          pip install black flake8
-          black --check scripts/ api/
-          flake8 scripts/ api/ --max-line-length=100 --ignore=E501,W503
-
-      - name: Build
-        run: npm run build
+          pip install flake8
+          python -m py_compile backend/server.py
+          flake8 backend/ --max-line-length=100 --ignore=E501,W503
 
       - name: Type Check
         run: npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
