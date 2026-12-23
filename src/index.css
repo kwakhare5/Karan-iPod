@@ -1,34 +1,147 @@
 @import 'tailwindcss';
 
 @theme {
+  /* Apple HIG Typography Stack — native SF Pro on iOS/macOS, clean system fallback elsewhere */
   --font-sans:
-    'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
-    Arial, sans-serif;
-  --color-ipod-blue: var(--ipod-blue);
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue',
+    system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue',
+    system-ui, sans-serif;
+  --font-mono:
+    'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+  /* Apple HIG Semantic Colors exposed as Tailwind utilities */
+  --color-ipod-blue: var(--apple-blue);
+  --color-apple-blue: var(--apple-blue);
+  --color-apple-red: var(--apple-red);
+  --color-apple-green: var(--apple-green);
+  --color-apple-orange: var(--apple-orange);
+  --color-apple-yellow: var(--apple-yellow);
+  --color-apple-pink: var(--apple-pink);
+  --color-apple-purple: var(--apple-purple);
+  --color-apple-indigo: var(--apple-indigo);
+  --color-apple-teal: var(--apple-teal);
+  --color-apple-gray: var(--apple-gray);
 }
 
 :root {
+  /* Apple Human Interface Guidelines (HIG) — System Accent Colors (Light) */
+  --apple-blue: #007aff;
+  --apple-blue-hover: #0066d6;
+  --apple-red: #ff3b30;
+  --apple-green: #34c759;
+  --apple-orange: #ff9500;
+  --apple-yellow: #ffcc00;
+  --apple-pink: #ff2d55;
+  --apple-purple: #af52de;
+  --apple-indigo: #5856d6;
+  --apple-teal: #5ac8fa;
+  --apple-mint: #00c7be;
+  --apple-cyan: #32ade6;
+
+  /* Apple HIG — System Grays (Light) */
+  --apple-gray: #8e8e93;
+  --apple-gray-2: #aeaeb2;
+  --apple-gray-3: #c7c7cc;
+  --apple-gray-4: #d1d1d6;
+  --apple-gray-5: #e5e5ea;
+  --apple-gray-6: #f2f2f7;
+
+  /* Apple HIG — Semantic Backgrounds */
+  --apple-bg: #ffffff;
+  --apple-bg-secondary: #f2f2f7;
+  --apple-bg-tertiary: #ffffff;
+  --apple-bg-grouped: #f2f2f7;
+  --apple-bg-grouped-secondary: #ffffff;
+
+  /* Apple HIG — Semantic Labels */
+  --apple-label: #000000;
+  --apple-label-secondary: rgba(60, 60, 67, 0.6);
+  --apple-label-tertiary: rgba(60, 60, 67, 0.3);
+  --apple-label-quaternary: rgba(60, 60, 67, 0.18);
+
+  /* Apple HIG — Semantic Separators & Fills */
+  --apple-separator: rgba(60, 60, 67, 0.29);
+  --apple-separator-opaque: #c6c6c8;
+  --apple-fill: rgba(120, 120, 128, 0.2);
+  --apple-fill-secondary: rgba(120, 120, 128, 0.16);
+  --apple-fill-tertiary: rgba(118, 118, 128, 0.12);
+
+  /* Apple HIG — Translucent Materials (Status Bar / Overlays / Glass) */
+  --apple-material-thin: rgba(255, 255, 255, 0.72);
+  --apple-material-regular: rgba(249, 249, 249, 0.85);
+  --apple-material-blur: blur(20px) saturate(180%);
+
+  /* Legacy iPod Token Aliases (mapped directly to Apple HIG tokens) */
+  --ipod-blue: var(--apple-blue);
+  --ipod-bg-white: var(--apple-bg);
+  --ipod-bg-gray: var(--apple-bg-secondary);
+  --ipod-border: var(--apple-gray-5);
+  --ipod-text-primary: var(--apple-label);
+  --ipod-text-secondary: var(--apple-gray);
+  --ipod-text-tertiary: var(--apple-gray-2);
+
+  /* Apple Dynamic Type Metrics (iOS Default) */
+  --type-large-title: 34px;
+  --type-title-1: 28px;
+  --type-title-2: 22px;
+  --type-title-3: 20px;
+  --type-headline: 17px;
+  --type-body: 17px;
+  --type-callout: 16px;
+  --type-subhead: 15px;
+  --type-footnote: 13px;
+  --type-caption-1: 12px;
+  --type-caption-2: 11px;
+
+  /* Apple Radii & Layout */
+  --radius-control: 10px;
+  --radius-card: 12px;
+  --radius-sheet: 16px;
+  --touch-target-min: 44px;
+
+  /* Base Typography Settings */
   font-family: var(--font-sans);
-  line-height: 1.5;
-  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: var(--apple-label);
+  background-color: var(--apple-bg-grouped);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-
-  /* iPod Design System - Primary Tokens */
-  --ipod-blue: #007aff;
-  --ipod-bg-white: #ffffff;
-  --ipod-bg-gray: #f2f2f7;
-  --ipod-border: #e5e5e5;
-  --ipod-text-primary: #000000;
-  --ipod-text-secondary: #8e8e93;
-  --ipod-text-tertiary: #aeaeb2;
-
-  /* Typography */
-  --font-inter: 'Inter', -apple-system, sans-serif;
-
   font-synthesis: none;
-  letter-spacing: -0.01em;
+}
+
+/* Automatic dark-mode tokens available for opt-in themes */
+.apple-dark {
+  --apple-blue: #0a84ff;
+  --apple-red: #ff453a;
+  --apple-green: #30d158;
+  --apple-orange: #ff9f0a;
+  --apple-yellow: #ffd60a;
+  --apple-pink: #ff375f;
+  --apple-purple: #bf5af2;
+  --apple-indigo: #5e5ce6;
+  --apple-teal: #64d2ff;
+
+  --apple-bg: #000000;
+  --apple-bg-secondary: #1c1c1e;
+  --apple-bg-tertiary: #2c2c2e;
+  --apple-bg-grouped: #000000;
+  --apple-bg-grouped-secondary: #1c1c1e;
+
+  --apple-label: #ffffff;
+  --apple-label-secondary: rgba(235, 235, 245, 0.6);
+  --apple-label-tertiary: rgba(235, 235, 245, 0.3);
+  --apple-label-quaternary: rgba(235, 235, 245, 0.16);
+
+  --apple-separator: rgba(84, 84, 88, 0.65);
+  --apple-separator-opaque: #38383a;
+  --apple-material-thin: rgba(28, 28, 30, 0.72);
+  --apple-material-regular: rgba(28, 28, 30, 0.85);
 }
 
 html,
@@ -41,7 +154,10 @@ body {
   display: flex;
   place-items: center;
   justify-content: center;
-  overscroll-behavior: none; /* Prevent pull-to-refresh and bounce on mobile */
+  overscroll-behavior: none; /* Prevent pull-to-refresh and bounce on iOS */
+  touch-action: none; /* Prevent browser gestures interfering with ClickWheel */
+  background-color: var(--apple-bg-grouped);
+  -webkit-tap-highlight-color: transparent;
 }
 
 #root {
@@ -50,11 +166,26 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+/* Numeric stability for playback timestamps, clocks, and counters */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Apple Glass / Material helper */
+.apple-material {
+  background-color: var(--apple-material-thin);
+  backdrop-filter: var(--apple-material-blur);
+  -webkit-backdrop-filter: var(--apple-material-blur);
 }
 
 /* Custom iPod Scrollbar */
 .ipod-scrollbar::-webkit-scrollbar {
   width: 4px;
+  background-color: transparent;
 }
 
 .ipod-scrollbar::-webkit-scrollbar-track {
@@ -62,8 +193,13 @@ body {
 }
 
 .ipod-scrollbar::-webkit-scrollbar-thumb {
-  background: #888;
+  background: var(--apple-gray-3);
   border-radius: 2px;
+  min-height: 30px;
+}
+
+.ipod-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--apple-gray-2);
 }
 
 /* Gloss Reflection */
