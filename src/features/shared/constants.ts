@@ -1,8 +1,8 @@
 /// <reference types="vite/client" />
 import { MenuIDs, MenuItem } from './types';
 
-// Same-origin /api (Vercel serverless in prod, Vite proxy in dev). Override with VITE_BACKEND_URL if needed.
-export const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || '').replace(/\/$/, '');
+// Always use same-origin /api (Vercel serverless in prod, Vite proxy in dev).
+export const API_BASE_URL = '';
 
 export const ROOT_MENUS: Record<string, MenuItem[]> = {
   [MenuIDs.HOME]: [
