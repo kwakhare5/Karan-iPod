@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { MenuIDs, MenuItem, Track, MenuItemType } from '@shared/types';
-import { ROOT_MENUS, API_BASE_URL } from '@shared/constants';
+import { ROOT_MENUS } from '@shared/constants';
 import { ClickWheel } from '@shared/components/ClickWheel';
 import { IPodChassis } from '@shared/components/IPodChassis';
 import { calculateChassisScale } from '@shared/chassis.constants';
+import { useKeyboardControls } from '@shared/hooks/useKeyboardControls';
 import { useNavigation } from '@features/navigation/hooks/useNavigation';
 import { useSettings } from '@features/settings/hooks/useSettings';
 import { useBacklight, BACKLIGHT_OPTIONS } from '@features/settings/hooks/useBacklight';
@@ -17,7 +18,6 @@ import { useLibrary } from '@features/music/hooks/useLibrary';
 const App = () => {
   const [scale, setScale] = useState(calculateChassisScale);
   const [isBooting, setIsBooting] = useState(true);
-  const [serverStatus, setServerStatus] = useState<string>('');
 
   useEffect(() => {
     const handleResize = () => setScale(calculateChassisScale());
@@ -70,6 +70,7 @@ const App = () => {
     sortedArtists,
     sortedSongs,
     fetchLibrary,
+    createPlaylist,
     renamePlaylist,
     deletePlaylist,
     addToPlaylist,
@@ -78,6 +79,7 @@ const App = () => {
     globalSearchResults,
     setGlobalSearchResults,
     isGlobalSearchLoading,
+    globalSearchError,
   } = useLibrary();
 
   const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
@@ -104,26 +106,9 @@ const App = () => {
   useEffect(() => {
     const bootTimer = setTimeout(() => {
       setIsBooting(false);
-    }, 2000);
+    }, 1200);
 
-    const pingBackend = async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/ping`);
-        if (res.ok) {
-          setServerStatus('');
-          console.log('Server is awake');
-        }
-      } catch (err) {
-        console.error('[iPod API Error]: Server ping failed', err);
-      }
-    };
-
-    const interval = setInterval(pingBackend, 600000);
-    pingBackend();
-    return () => {
-      clearInterval(interval);
-      clearTimeout(bootTimer);
-    };
+    return () => clearTimeout(bootTimer);
   }, []);
 
   useEffect(() => {
@@ -379,15 +364,10 @@ const App = () => {
           id: 'create_playlist',
           label: 'Create New Playlist',
           type: 'action' as const,
-          action: async () => {
+          action: () => {
             const name = prompt('Enter Playlist Name:');
             if (name) {
-              const res = await fetch(`${API_BASE_URL}/api/playlists`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name }),
-              });
-              if (res.ok) fetchLibrary();
+              createPlaylist(name);
             }
           },
         },
@@ -702,7 +682,7 @@ const App = () => {
     backlightTimeout,
     setBacklightTimeout,
     selectedAlbumId,
-    fetchLibrary,
+    createPlaylist,
     renamePlaylist,
     deletePlaylist,
     setContactForm,
@@ -769,61 +749,21 @@ const App = () => {
   }, [goBack]);
 
   // -- Keyboard Support --
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const tagName = (document.activeElement?.tagName || '').toLowerCase();
-      // Allow Arrows and Enter to navigate even when in search bar
-      if (
-        (tagName === 'input' || tagName === 'textarea') &&
-        !['ArrowUp', 'ArrowDown', 'Enter'].includes(e.key)
-      )
-        return;
-      if (
-        [
-          'ArrowUp',
-          'ArrowDown',
-          'ArrowLeft',
-          'ArrowRight',
-          ' ',
-          'Enter',
-          'Backspace',
-          'Escape',
-        ].includes(e.key)
-      ) {
-        e.preventDefault();
-      }
-      switch (e.key) {
-        case 'ArrowDown':
-        case 'ArrowRight':
-          handleScroll('cw');
-          break;
-        case 'ArrowUp':
-        case 'ArrowLeft':
-          handleScroll('ccw');
-          break;
-        case 'Enter':
-          handleMenuSelect();
-          break;
-        case 'Backspace':
-        case 'Escape':
-        case 'm':
-        case 'M':
-          handleBack();
-          break;
-        case ' ':
-          handlePlayPause();
-          break;
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleScroll, handleMenuSelect, handleBack, handlePlayPause]);
+  useKeyboardControls({
+    onScroll: handleScroll,
+    onSelect: handleMenuSelect,
+    onMenu: handleBack,
+    onPlayPause: handlePlayPause,
+    onNext: handleNext,
+    onPrev: handlePrev,
+    enabled: !isBooting,
+  });
 
   // -- Screen Rendering via Extracted Router --
   const ScreenComponent = (
     <ScreenRouter
       isBooting={isBooting}
-      serverStatus={serverStatus}
+      serverStatus=""
       navState={navState}
       currentMenuItems={currentMenuItems}
       selectIndex={selectIndex}
@@ -834,6 +774,7 @@ const App = () => {
       handleToggleLike={handleToggleLike}
       globalSearchResults={globalSearchResults}
       isGlobalSearchLoading={isGlobalSearchLoading}
+      globalSearchError={globalSearchError}
       handleGlobalSearch={handleGlobalSearch}
       globalSearchQuery={globalSearchQuery}
       handleSearchSelect={handleSearchSelect}

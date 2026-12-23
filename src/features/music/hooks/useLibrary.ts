@@ -1,16 +1,44 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { Artist, Playlist, Track } from '@shared/types';
-import { API_BASE_URL } from '@shared/constants';
 import { searchSongs, Song } from '@features/music/api/musicApi';
+
+const PLAYLISTS_STORAGE_KEY = 'ipod_playlists_v2';
+
+function readStoredPlaylists(): Playlist[] {
+  try {
+    const raw = localStorage.getItem(PLAYLISTS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStoredPlaylists(playlists: Playlist[]) {
+  try {
+    localStorage.setItem(PLAYLISTS_STORAGE_KEY, JSON.stringify(playlists));
+  } catch (err) {
+    console.warn('[iPod Library]: Failed to persist playlists', err);
+  }
+}
+
+function generateId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
 
 export const useLibrary = () => {
   const [libraryArtists, setLibraryArtists] = useState<Artist[]>([]);
-  const [playlists, setPlaylists] = useState<Playlist[]>([]);
+  const [playlists, setPlaylists] = useState<Playlist[]>(readStoredPlaylists);
   const [librarySongs, setLibrarySongs] = useState<Track[]>([]);
 
   const [globalSearchResults, setGlobalSearchResults] = useState<Track[]>([]);
   const [globalSearchQuery, setGlobalSearchQuery] = useState('');
   const [isGlobalSearchLoading, setIsGlobalSearchLoading] = useState(false);
+  const [globalSearchError, setGlobalSearchError] = useState<string | null>(null);
 
   const sortedArtists = useMemo(() => {
     return [...libraryArtists].sort((a, b) => a.name.localeCompare(b.name));
@@ -24,33 +52,19 @@ export const useLibrary = () => {
     try {
       const cachedSongs = localStorage.getItem('ipod_library_songs');
       const initialSongs = cachedSongs ? JSON.parse(cachedSongs) : [];
+      if (Array.isArray(initialSongs) && initialSongs.length > 0) {
+        setLibrarySongs(initialSongs);
+      }
 
       const cachedArtists = localStorage.getItem('ipod_library_artists');
       const initialArtists = cachedArtists ? JSON.parse(cachedArtists) : [];
-
       if (Array.isArray(initialArtists) && initialArtists.length > 0) {
         setLibraryArtists(initialArtists);
-      } else {
-        fetch('/top_artists.json')
-          .then((r) => r.json())
-          .then((d) => {
-            if (Array.isArray(d)) setLibraryArtists(d);
-          })
-          .catch((err) => console.warn('Silent catch fallback:', err));
       }
 
-      if (Array.isArray(initialSongs) && initialSongs.length > 0) {
-        setLibrarySongs(initialSongs);
-      } else {
-        fetch('/top_songs.json')
-          .then((r) => r.json())
-          .then((d) => {
-            if (Array.isArray(d)) setLibrarySongs(d);
-          })
-          .catch((err) => console.warn('Silent catch fallback:', err));
-      }
+      setPlaylists(readStoredPlaylists());
 
-      fetch(`${API_BASE_URL}/api/library/artists`)
+      fetch('/top_artists.json')
         .then((res) => (res.ok ? res.json() : []))
         .then((data) => {
           if (Array.isArray(data) && data.length > 0) {
@@ -58,16 +72,9 @@ export const useLibrary = () => {
             localStorage.setItem('ipod_library_artists', JSON.stringify(data));
           }
         })
-        .catch((err) => console.warn('Silent catch fallback:', err));
+        .catch((err) => console.warn('[iPod Library]: Failed to load artists', err));
 
-      fetch(`${API_BASE_URL}/api/playlists`)
-        .then((res) => (res.ok ? res.json() : []))
-        .then((data) => {
-          if (Array.isArray(data)) setPlaylists(data);
-        })
-        .catch((err) => console.warn('Silent catch fallback:', err));
-
-      fetch(`${API_BASE_URL}/api/library/songs`)
+      fetch('/top_songs.json')
         .then((res) => (res.ok ? res.json() : []))
         .then((data) => {
           if (Array.isArray(data) && data.length > 0) {
@@ -75,68 +82,74 @@ export const useLibrary = () => {
             localStorage.setItem('ipod_library_songs', JSON.stringify(data));
           }
         })
-        .catch((err) => console.warn('Silent catch fallback:', err));
+        .catch((err) => console.warn('[iPod Library]: Failed to load songs', err));
     } catch (e) {
       console.error('[iPod Library Error]: Failed to fetch library', e);
     }
   }, []);
 
-  const renamePlaylist = useCallback(
-    async (id: string, oldName: string) => {
-      const name = prompt('Rename Playlist:', oldName);
-      if (name && name !== oldName) {
-        await fetch(`${API_BASE_URL}/api/playlists/${id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name }),
-        });
-        fetchLibrary();
-      }
-    },
-    [fetchLibrary],
-  );
+  const createPlaylist = useCallback((name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    setPlaylists((prev) => {
+      const next: Playlist[] = [...prev, { id: generateId(), name: trimmed, songIds: [] }];
+      writeStoredPlaylists(next);
+      return next;
+    });
+  }, []);
 
-  const deletePlaylist = useCallback(
-    async (id: string, onSuccess?: () => void) => {
-      if (confirm('Are you sure you want to delete this playlist?')) {
-        await fetch(`${API_BASE_URL}/api/playlists/${id}`, { method: 'DELETE' });
-        fetchLibrary();
-        if (onSuccess) onSuccess();
-      }
-    },
-    [fetchLibrary],
-  );
+  const renamePlaylist = useCallback((id: string, oldName: string) => {
+    const name = prompt('Rename Playlist:', oldName)?.trim();
+    if (!name || name === oldName) return;
+    setPlaylists((prev) => {
+      const next = prev.map((p) => (p.id === id ? { ...p, name } : p));
+      writeStoredPlaylists(next);
+      return next;
+    });
+  }, []);
 
-  const addToPlaylist = useCallback(
-    async (playlistId: string, track: Track) => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/playlists/${playlistId}/add`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ songId: track.videoId }),
-        });
-        if (res.ok) {
-          await fetchLibrary();
-        }
-      } catch (err) {
-        console.error('Add to playlist failed', err);
-      }
-    },
-    [fetchLibrary],
-  );
+  const deletePlaylist = useCallback((id: string, onSuccess?: () => void) => {
+    if (!confirm('Are you sure you want to delete this playlist?')) return;
+    setPlaylists((prev) => {
+      const next = prev.filter((p) => p.id !== id);
+      writeStoredPlaylists(next);
+      return next;
+    });
+    if (onSuccess) onSuccess();
+  }, []);
 
-  // Debounced global search effect (needs to NOT reset `navState`, which should be handled by the caller)
+  const addToPlaylist = useCallback((playlistId: string, track: Track) => {
+    setPlaylists((prev) => {
+      const next = prev.map((p) => {
+        if (p.id !== playlistId) return p;
+        const songIds = p.songIds.includes(track.videoId)
+          ? p.songIds
+          : [...p.songIds, track.videoId];
+        return { ...p, songIds };
+      });
+      writeStoredPlaylists(next);
+      return next;
+    });
+  }, []);
+
+  // Fast debounced search (220ms) with AbortController to discard stale responses
   useEffect(() => {
-    const timer = setTimeout(async () => {
-      const query = globalSearchQuery.trim();
-      if (query.length < 2) {
-        setGlobalSearchResults([]);
-        return;
-      }
+    const query = globalSearchQuery.trim();
+    if (query.length < 2) {
+      setGlobalSearchResults([]);
+      setGlobalSearchError(null);
+      setIsGlobalSearchLoading(false);
+      return;
+    }
 
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
       setIsGlobalSearchLoading(true);
+      setGlobalSearchError(null);
       try {
-        const results = await searchSongs(query);
+        const results = await searchSongs(query, controller.signal);
+        if (controller.signal.aborted) return;
+
         const tracks: Track[] = results.map((item: Song) => ({
           videoId: item.id,
           title: item.title,
@@ -150,13 +163,21 @@ export const useLibrary = () => {
         const uniqueTracks = Array.from(new Map(tracks.map((t) => [t.videoId, t])).values());
         setGlobalSearchResults(uniqueTracks);
       } catch (err) {
+        if (controller.signal.aborted) return;
         console.error('Global search failed', err);
+        setGlobalSearchResults([]);
+        setGlobalSearchError('Could not load search results. Please try again.');
       } finally {
-        setIsGlobalSearchLoading(false);
+        if (!controller.signal.aborted) {
+          setIsGlobalSearchLoading(false);
+        }
       }
-    }, 400);
+    }, 220);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [globalSearchQuery]);
 
   return {
@@ -166,6 +187,7 @@ export const useLibrary = () => {
     sortedArtists,
     sortedSongs,
     fetchLibrary,
+    createPlaylist,
     renamePlaylist,
     deletePlaylist,
     addToPlaylist,
@@ -174,5 +196,6 @@ export const useLibrary = () => {
     globalSearchResults,
     setGlobalSearchResults,
     isGlobalSearchLoading,
+    globalSearchError,
   };
 };

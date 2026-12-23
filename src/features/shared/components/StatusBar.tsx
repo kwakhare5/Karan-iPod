@@ -43,6 +43,12 @@ const BatteryIcon: React.FC<{ level: number; isDark: boolean }> = ({ level, isDa
   );
 };
 
+interface BatteryManagerLike {
+  level: number;
+  addEventListener: (event: string, listener: () => void) => void;
+  removeEventListener: (event: string, listener: () => void) => void;
+}
+
 export const StatusBar: React.FC<StatusBarProps> = React.memo(
   ({
     title,
@@ -53,6 +59,7 @@ export const StatusBar: React.FC<StatusBarProps> = React.memo(
     hasActiveTrack = false,
   }: StatusBarProps) => {
     const [time, setTime] = useState('');
+    const [liveBattery, setLiveBattery] = useState<number | null>(null);
 
     useEffect(() => {
       const updateTime = () => {
@@ -63,6 +70,37 @@ export const StatusBar: React.FC<StatusBarProps> = React.memo(
       const interval = setInterval(updateTime, 1000);
       return () => clearInterval(interval);
     }, []);
+
+    useEffect(() => {
+      const nav = navigator as Navigator & { getBattery?: () => Promise<BatteryManagerLike> };
+      if (typeof nav.getBattery !== 'function') return;
+
+      let active = true;
+      let battery: BatteryManagerLike | null = null;
+      const syncLevel = () => {
+        if (active && battery) {
+          setLiveBattery(Math.round(battery.level * 100));
+        }
+      };
+
+      nav
+        .getBattery()
+        .then((b) => {
+          battery = b;
+          syncLevel();
+          b.addEventListener('levelchange', syncLevel);
+        })
+        .catch(() => {
+          // Ignore if browser blocks Battery Status API
+        });
+
+      return () => {
+        active = false;
+        battery?.removeEventListener('levelchange', syncLevel);
+      };
+    }, []);
+
+    const effectiveBattery = liveBattery ?? batteryLevel;
 
     const isDark = theme === 'dark';
     const defaultLightBg = 'linear-gradient(180deg, #F0F0F0 0%, #C8C8C8 100%)';
@@ -153,7 +191,7 @@ export const StatusBar: React.FC<StatusBarProps> = React.memo(
             </div>
           </div>
 
-          <BatteryIcon level={batteryLevel} isDark={isDark} />
+          <BatteryIcon level={effectiveBattery} isDark={isDark} />
         </div>
       </div>
     );

@@ -1,9 +1,8 @@
 /// <reference types="vite/client" />
 import { MenuIDs, MenuItem } from './types';
 
-// API Base URL - uses environment variable in production, fallback to Render backend
-export const API_BASE_URL =
-  import.meta.env.VITE_BACKEND_URL || 'https://karan-ipod-backend.onrender.com';
+// Same-origin /api (Vercel serverless in prod, Vite proxy in dev). Override with VITE_BACKEND_URL if needed.
+export const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || '').replace(/\/$/, '');
 
 export const ROOT_MENUS: Record<string, MenuItem[]> = {
   [MenuIDs.HOME]: [

@@ -1,0 +1,21 @@
+{
+  "name": "Karan's iPod",
+  "short_name": "Karan's iPod",
+  "description": "Classic iPod web emulator with Apple HIG design and YouTube Music streaming.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2f2f7",
+  "theme_color": "#f2f2f7",
+  "icons": [
+    {
+      "src": "/apple_logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple_logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

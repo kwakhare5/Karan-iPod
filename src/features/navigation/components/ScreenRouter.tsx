@@ -25,6 +25,7 @@ interface ScreenRouterProps {
   handleToggleLike: () => void;
   globalSearchResults: Track[];
   isGlobalSearchLoading: boolean;
+  globalSearchError?: string | null;
   handleGlobalSearch: (query: string) => void;
   globalSearchQuery: string;
   handleSearchSelect: (track: Track, results: Track[]) => void;
@@ -63,6 +64,7 @@ export const ScreenRouter: React.FC<ScreenRouterProps> = ({
   handleToggleLike,
   globalSearchResults,
   isGlobalSearchLoading,
+  globalSearchError,
   handleGlobalSearch,
   globalSearchQuery,
   handleSearchSelect,
@@ -138,6 +140,7 @@ export const ScreenRouter: React.FC<ScreenRouterProps> = ({
         onSelectResult={handleSearchSelect}
         results={globalSearchResults}
         isLoading={isGlobalSearchLoading}
+        error={globalSearchError}
         onSearch={handleGlobalSearch}
         query={globalSearchQuery}
       />

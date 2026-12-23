@@ -10,8 +10,9 @@ interface SearchScreenProps {
   onSelectResult: (track: Track, results: Track[]) => void;
   results: Track[];
   isLoading: boolean;
+  error?: string | null;
   onSearch: (query: string) => void;
-  query: string; // Add query to props
+  query: string;
 }
 
 function formatDuration(seconds: number): string {
@@ -27,6 +28,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
   onSelectResult,
   results,
   isLoading,
+  error,
   onSearch,
   query,
 }) => {
@@ -205,6 +207,10 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                   </div>
                 );
               })}
+            </div>
+          ) : error ? (
+            <div className="flex-1 flex flex-col items-center justify-center text-[var(--apple-red)] px-6 text-center h-full">
+              <p className="text-[13px] font-medium">{error}</p>
             </div>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-[var(--apple-gray)] px-6 text-center h-full">
