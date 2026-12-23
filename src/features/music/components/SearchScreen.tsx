@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { StatusBar } from '@shared/components/StatusBar';
-import { Search, Loader2 } from 'lucide-react';
+import { Search, Loader2, Music, X } from 'lucide-react';
 import { Track } from '@shared/types';
 
 interface SearchScreenProps {
@@ -103,41 +103,38 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
 
       <div className="flex-1 flex flex-col overflow-hidden w-full">
         {/* Search Input - Clean iPod Style */}
-        <div className="w-full bg-[#FFFFFF] border-b border-[#E5E5E5] px-4 py-2.5 shrink-0 relative z-10">
-          <div className="flex items-center bg-[#F2F2F7] rounded-lg h-9">
-            <Search size={18} strokeWidth={2.5} className="text-[#8e8e93] ml-3 shrink-0" />
+        <div className="w-full bg-white border-b border-[var(--apple-gray-5)] px-3 py-2 shrink-0 relative z-10">
+          <div className="flex items-center bg-[var(--apple-bg-secondary)] rounded-lg h-9">
+            <Search
+              size={16}
+              strokeWidth={2.25}
+              className="text-[var(--apple-gray)] ml-2.5 shrink-0"
+            />
             <input
               ref={inputRef}
               type="text"
               value={query}
               onChange={(e) => onSearch(e.target.value)}
               placeholder="Search songs..."
-              className="w-full h-full px-3 bg-transparent text-[16px] text-black placeholder-[#aeaeb2] focus:outline-none font-semibold"
+              className="w-full h-full px-2.5 bg-transparent text-[15px] text-[var(--apple-label)] placeholder-[var(--apple-gray-2)] focus:outline-none font-medium"
             />
             {isLoading && (
-              <Loader2 size={16} className="animate-spin text-[#007AFF] mr-2.5 shrink-0" />
+              <Loader2
+                size={16}
+                className="animate-spin text-[var(--apple-blue)] mr-2.5 shrink-0"
+              />
             )}
             {query && !isLoading && (
               <button
+                type="button"
+                aria-label="Clear search"
                 onClick={() => {
                   onSearch('');
                   inputRef.current?.focus();
                 }}
-                className="mr-2.5 text-gray-400 hover:text-gray-600 transition-colors shrink-0"
+                className="mr-2 text-[var(--apple-gray)] hover:text-[var(--apple-label)] transition-colors shrink-0 cursor-pointer"
               >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18"></line>
-                  <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
+                <X size={16} strokeWidth={2.5} />
               </button>
             )}
           </div>
@@ -146,10 +143,10 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
         {/* Results List */}
         <div
           ref={scrollRef}
-          className="w-full flex-1 overflow-y-auto min-h-0 ipod-scrollbar relative z-0 pt-1"
+          className="w-full flex-1 overflow-y-auto min-h-0 ipod-scrollbar relative z-0"
         >
           {results.length > 0 ? (
-            <div className="w-full pb-8 divide-y divide-[#E5E5E5]">
+            <div className="w-full pb-4 divide-y divide-[var(--apple-gray-5)]">
               {results.map((track, index) => {
                 const active = selectedIndex === index;
                 return (
@@ -158,38 +155,48 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     ref={(el) => {
                       itemRefs.current[index] = el;
                     }}
-                    className={`flex items-center gap-3 px-4 py-2 min-h-[50px] cursor-pointer transition-colors ${active ? 'bg-[#007AFF] text-white' : 'bg-white text-gray-900 hover:bg-gray-50'}`}
+                    className={`flex items-center gap-3 px-3 py-2 min-h-[48px] cursor-pointer transition-colors duration-75 ${
+                      active
+                        ? 'bg-[var(--apple-blue)] text-white'
+                        : 'bg-white text-[var(--apple-label)] hover:bg-[var(--apple-bg-secondary)]'
+                    }`}
                     onClick={() => onSelectResult(track, results)}
                   >
-                    <div className="w-10 h-10 rounded bg-gray-200 shrink-0 overflow-hidden shadow-sm border border-black/5">
-                      <img
-                        src={track.thumbnailUrl}
-                        alt=""
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          if (target.src !== track.thumbnailUrlBackup && track.thumbnailUrlBackup) {
-                            target.src = track.thumbnailUrlBackup;
-                          } else if (target.parentElement) {
-                            target.style.display = 'none';
-                            const p = document.createElement('div');
-                            p.className =
-                              'w-full h-full flex items-center justify-center text-lg bg-gray-200';
-                            p.innerText = '??';
-                            target.parentElement.appendChild(p);
-                          }
-                        }}
-                      />
+                    <div className="w-9 h-9 rounded-md bg-[var(--apple-gray-5)] shrink-0 overflow-hidden flex items-center justify-center border border-black/5">
+                      {track.thumbnailUrl ? (
+                        <img
+                          src={track.thumbnailUrl}
+                          alt=""
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            if (
+                              target.src !== track.thumbnailUrlBackup &&
+                              track.thumbnailUrlBackup
+                            ) {
+                              target.src = track.thumbnailUrlBackup;
+                            } else {
+                              target.style.display = 'none';
+                            }
+                          }}
+                        />
+                      ) : (
+                        <Music size={16} className="text-[var(--apple-gray)]" />
+                      )}
                     </div>
                     <div className="flex-1 flex flex-col justify-center min-w-0">
                       <div
-                        className={`font-semibold text-[16px] tracking-tight truncate leading-tight ${active ? 'text-white' : 'text-black'}`}
+                        className={`font-semibold text-[15px] tracking-[-0.015em] truncate leading-tight ${
+                          active ? 'text-white' : 'text-[var(--apple-label)]'
+                        }`}
                       >
                         {track.title || 'Unknown Song'}
                       </div>
                       <div
-                        className={`text-[14px] truncate mt-0.5 ${active ? 'text-white/90' : 'text-[#8e8e93]'}`}
+                        className={`text-[13px] truncate mt-0.5 tabular-nums ${
+                          active ? 'text-white/90' : 'text-[var(--apple-gray)]'
+                        }`}
                       >
                         {track.artist || 'Unknown Artist'}{' '}
                         {track.duration > 0 && `• ${formatDuration(track.duration)}`}
@@ -200,9 +207,9 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
               })}
             </div>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-gray-400 px-6 text-center h-full pb-20">
-              <Search size={48} strokeWidth={1.5} className="mb-4 opacity-20" />
-              <p className="text-sm font-medium">Search for songs, artists, or albums</p>
+            <div className="flex-1 flex flex-col items-center justify-center text-[var(--apple-gray)] px-6 text-center h-full">
+              <Search size={40} strokeWidth={1.5} className="mb-3 opacity-25" />
+              <p className="text-[13px] font-medium">Search for songs, artists, or albums</p>
             </div>
           )}
         </div>

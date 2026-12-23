@@ -108,24 +108,25 @@ export const MenuScreen: React.FC<MenuScreenProps> = React.memo(
                     itemRefs.current[index] = el;
                   }}
                   onClick={() => onItemClick && onItemClick(index)}
-                  className={`flex items-center justify-between px-4 py-2.5 min-h-[50px] border-b border-[#E5E5E5] cursor-pointer overflow-hidden ${
+                  className={`flex items-center justify-between px-4 min-h-[48px] border-b border-[var(--apple-gray-5)] cursor-pointer overflow-hidden transition-colors duration-75 ${
                     isSelected
-                      ? 'bg-[#007AFF] text-white'
-                      : 'bg-white text-gray-900 hover:bg-gray-50'
+                      ? 'bg-[var(--apple-blue)] text-white'
+                      : 'bg-white text-[var(--apple-label)] hover:bg-[var(--apple-bg-secondary)]'
                   }`}
                 >
                   <div
                     className="flex-1 overflow-hidden"
                     style={{ display: 'flex', whiteSpace: 'nowrap' }}
                   >
-                    <span className="text-[18px] font-semibold tracking-[-0.015em] truncate flex-1">
+                    <span className="text-[16px] font-semibold tracking-[-0.015em] truncate flex-1">
                       {item.label}
                     </span>
                   </div>
                   {item.hasChevron && (
                     <ChevronRight
-                      size={24}
-                      className={`shrink-0 ml-2 ${isSelected ? 'text-white' : 'text-gray-300'}`}
+                      size={18}
+                      strokeWidth={2.25}
+                      className={`shrink-0 ml-2 ${isSelected ? 'text-white' : 'text-[var(--apple-gray-3)]'}`}
                     />
                   )}
                 </div>

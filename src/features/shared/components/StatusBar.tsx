@@ -16,7 +16,6 @@ export const StatusBar: React.FC<StatusBarProps> = React.memo(
     batteryLevel = 80,
     theme = 'light',
     background,
-    // Optional prop to know if we're paused vs stopped
     hasActiveTrack = false,
   }: StatusBarProps) => {
     const [time, setTime] = useState('');
@@ -35,30 +34,27 @@ export const StatusBar: React.FC<StatusBarProps> = React.memo(
     const defaultDarkBg = 'linear-gradient(180deg, #505050 0%, #292929 100%)';
     const activeBackground = background || (theme === 'dark' ? defaultDarkBg : defaultLightBg);
     const textColor = theme === 'dark' ? '#FFFFFF' : '#000000';
-
-    const batteryColor = batteryLevel < 20 ? '#FF3B30' : '#4CD964';
+    const batteryColor = batteryLevel < 20 ? 'var(--apple-red)' : 'var(--apple-green)';
+    const batteryBorder = theme === 'dark' ? 'rgba(255, 255, 255, 0.46)' : 'rgba(0, 0, 0, 0.46)';
 
     return (
       <div
-        className="w-full flex items-center justify-between shrink-0 z-20 select-none overflow-hidden"
+        className="w-full flex items-center justify-between shrink-0 z-20 select-none overflow-hidden box-border"
         style={{
-          height: '42px',
+          height: '36px',
           background: activeBackground,
-          padding: '0 12px',
-          boxSizing: 'border-box',
-          borderBottom: '2px solid rgba(0,0,0,0.16)',
+          padding: '0 10px',
+          borderBottom: '1px solid rgba(0, 0, 0, 0.16)',
         }}
       >
         {/* Left - Clock */}
-        <div style={{ width: '82px', height: '100%', display: 'flex', alignItems: 'center' }}>
+        <div className="flex items-center h-full shrink-0" style={{ width: '68px' }}>
           <span
+            className="tabular-nums font-bold whitespace-nowrap"
             style={{
-              fontFamily: 'Inter, -apple-system, sans-serif',
-              fontWeight: 700,
-              fontSize: '16px',
+              fontSize: '13px',
               color: textColor,
               letterSpacing: '-0.02em',
-              whiteSpace: 'nowrap',
             }}
           >
             {time}
@@ -66,89 +62,74 @@ export const StatusBar: React.FC<StatusBarProps> = React.memo(
         </div>
 
         {/* Center - Title */}
-        <div className="flex-1 flex items-center justify-center h-full overflow-hidden">
+        <div className="flex-1 flex items-center justify-center h-full overflow-hidden px-1">
           <span
+            className="font-bold whitespace-nowrap overflow-hidden text-ellipsis"
             style={{
-              fontFamily: 'Inter, -apple-system, sans-serif',
-              fontWeight: 700,
-              fontSize: '18px',
+              fontSize: '15px',
               color: textColor,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
+              letterSpacing: '-0.015em',
             }}
           >
             {title}
           </span>
         </div>
 
-        {/* Right - Play/Pause indicator + Battery */}
+        {/* Right - Equalizer indicator + Battery */}
         <div
-          className="flex justify-end items-center h-full pr-2"
-          style={{ width: '82px', gap: '12px' }}
+          className="flex justify-end items-center h-full shrink-0"
+          style={{ width: '68px', gap: '8px' }}
         >
-          <style>
-            {`
-              @keyframes wave-1 { 0%, 100% { height: 6px; } 50% { height: 10px; } }
-              @keyframes wave-2 { 0%, 100% { height: 8px; } 50% { height: 12px; } }
-              @keyframes wave-3 { 0%, 100% { height: 10px; } 50% { height: 14px; } }
-              .ref-bar { width: 2px; background: ${textColor}; border-radius: 4px; flex: none; }
-              .wb-1 { animation: wave-1 0.8s ease-in-out infinite; }
-              .wb-2 { animation: wave-2 0.6s ease-in-out infinite; animation-delay: 0.2s; }
-              .wb-3 { animation: wave-3 0.8s ease-in-out infinite; animation-delay: 0.4s; }
-            `}
-          </style>
           <div
-            style={{
-              width: '22px',
-              height: '16px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
+            className="flex items-center justify-center shrink-0"
+            style={{ width: '18px', height: '14px' }}
           >
-            <div
-              style={{
-                display: 'flex',
-                gap: '2px',
-                alignItems: 'center',
-                justifyContent: 'center',
-                height: '100%',
-              }}
-            >
+            <div className="flex items-center justify-center h-full" style={{ gap: '2px' }}>
               {isPlaying ? (
                 <>
-                  <div className="ref-bar wb-1" style={{ height: '6px' }} />
-                  <div className="ref-bar wb-2" style={{ height: '10px' }} />
-                  <div className="ref-bar wb-3" style={{ height: '14px' }} />
-                  <div className="ref-bar wb-2" style={{ height: '10px' }} />
-                  <div className="ref-bar wb-1" style={{ height: '6px' }} />
+                  <div
+                    className="ipod-eq-bar ipod-eq-1"
+                    style={{ height: '6px', background: textColor }}
+                  />
+                  <div
+                    className="ipod-eq-bar ipod-eq-2"
+                    style={{ height: '10px', background: textColor }}
+                  />
+                  <div
+                    className="ipod-eq-bar ipod-eq-3"
+                    style={{ height: '14px', background: textColor }}
+                  />
+                  <div
+                    className="ipod-eq-bar ipod-eq-2"
+                    style={{ height: '10px', background: textColor }}
+                  />
+                  <div
+                    className="ipod-eq-bar ipod-eq-1"
+                    style={{ height: '6px', background: textColor }}
+                  />
                 </>
               ) : hasActiveTrack ? (
                 <>
-                  <div className="ref-bar" style={{ height: '6px' }} />
-                  <div className="ref-bar" style={{ height: '10px' }} />
-                  <div className="ref-bar" style={{ height: '14px' }} />
-                  <div className="ref-bar" style={{ height: '10px' }} />
-                  <div className="ref-bar" style={{ height: '6px' }} />
+                  <div className="ipod-eq-bar" style={{ height: '6px', background: textColor }} />
+                  <div className="ipod-eq-bar" style={{ height: '10px', background: textColor }} />
+                  <div className="ipod-eq-bar" style={{ height: '14px', background: textColor }} />
+                  <div className="ipod-eq-bar" style={{ height: '10px', background: textColor }} />
+                  <div className="ipod-eq-bar" style={{ height: '6px', background: textColor }} />
                 </>
               ) : null}
             </div>
           </div>
 
           {/* Battery Icon */}
-          <div className="flex items-center relative" style={{ height: '14px' }}>
+          <div className="flex items-center relative mr-1" style={{ height: '12px' }}>
             <div
+              className="flex items-center box-border"
               style={{
-                width: '28px',
-                height: '14px',
-                border: `2px solid ${theme === 'dark' ? 'rgba(255,255,255,0.46)' : 'rgba(0,0,0,0.46)'}`,
-                borderRadius: '4px',
-                padding: '2px',
-                display: 'flex',
-                alignItems: 'center',
-                boxSizing: 'border-box',
+                width: '24px',
+                height: '12px',
+                border: `1.5px solid ${batteryBorder}`,
+                borderRadius: '3px',
+                padding: '1.5px',
               }}
             >
               <div
@@ -156,7 +137,7 @@ export const StatusBar: React.FC<StatusBarProps> = React.memo(
                   width: `${Math.round(batteryLevel / 2) * 2}%`,
                   height: '100%',
                   background: batteryColor,
-                  borderRadius: '2px',
+                  borderRadius: '1px',
                   transition: 'width 0.4s ease, background-color 0.4s ease',
                 }}
               />
@@ -164,11 +145,11 @@ export const StatusBar: React.FC<StatusBarProps> = React.memo(
             <div
               style={{
                 position: 'absolute',
-                right: '-4px',
-                top: '4px',
+                right: '-3px',
+                top: '3px',
                 width: '2px',
                 height: '6px',
-                background: theme === 'dark' ? 'rgba(255,255,255,0.46)' : 'rgba(0,0,0,0.46)',
+                background: batteryBorder,
                 borderRadius: '0 2px 2px 0',
               }}
             />

@@ -42,7 +42,7 @@ export const ClockScreen: React.FC<ClockScreenProps> = ({
         <div className="flex flex-col items-center">
           {/* Main Time Display */}
           <div className="flex items-baseline mb-2">
-            <span className="text-[82px] font-bold tracking-[-0.05em] text-[#3a3a3c] leading-none font-sans">
+            <span className="text-[64px] font-bold tracking-[-0.04em] text-[#3a3a3c] leading-none tabular-nums">
               {settings.is24Hour
                 ? now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
                 : now
@@ -51,14 +51,14 @@ export const ClockScreen: React.FC<ClockScreenProps> = ({
                     .trim()}
             </span>
             {!settings.is24Hour && (
-              <span className="text-2xl font-semibold text-[#8e8e93] ml-2 uppercase tracking-wide font-sans">
+              <span className="text-xl font-semibold text-[var(--apple-gray)] ml-1.5 uppercase tracking-wide">
                 {now.getHours() >= 12 ? 'PM' : 'AM'}
               </span>
             )}
           </div>
 
-          {/* Elegant Date Subtitle */}
-          <div className="text-lg font-medium text-[#8e8e93] tracking-tight opacity-80 font-sans">
+          {/* Date Subtitle */}
+          <div className="text-[15px] font-medium text-[var(--apple-gray)] tracking-tight text-center">
             {dateString}
           </div>
         </div>

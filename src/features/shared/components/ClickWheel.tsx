@@ -23,16 +23,13 @@ export const ClickWheel = React.memo<ClickWheelProps>(
       enabled,
     });
 
-    // Colors from spec
-    const COLOR_NORMAL = '#9F9DB0';
+    // Classic iPod ClickWheel palette & 4px-grid dimensions
+    const WHEEL_SIZE = CHASSIS_SPEC.wheelSize; // 252px
+    const CENTER_SIZE = 88; // 82px ring width all around
+    const EDGE_INSET = 20; // Symmetrical inset on all 4 cardinal buttons
 
-    // Wheel dimensions from shared chassis spec
-    const WHEEL_SIZE = CHASSIS_SPEC.wheelSize;
-    const CENTER_SIZE = 90;
-
-    // Common button styles
-    const buttonStyle =
-      'absolute z-10 flex items-center justify-center group transition-colors duration-75 outline-none touch-manipulation cursor-pointer';
+    const buttonClass =
+      'absolute z-10 flex items-center justify-center group text-[#9F9DB0] active:text-[#7C7A8D] transition-colors duration-75 outline-none touch-manipulation cursor-pointer';
 
     return (
       <div
@@ -47,7 +44,7 @@ export const ClickWheel = React.memo<ClickWheelProps>(
           touchAction: 'none',
         }}
       >
-        {/* The Wheel Surface (Background) */}
+        {/* Wheel Surface */}
         <div
           className="absolute inset-0 rounded-full overflow-hidden active:brightness-95 transition-all"
           style={{
@@ -55,30 +52,29 @@ export const ClickWheel = React.memo<ClickWheelProps>(
             boxShadow:
               '0px 1px 2px rgba(0,0,0,0.1), 0px 4px 8px rgba(0,0,0,0.08), 0px 8px 16px rgba(0,0,0,0.06)',
           }}
-        ></div>
+        />
 
         {/* MENU (Top) */}
         <button
+          type="button"
+          aria-label="Menu"
           onClick={(e) => {
             e.stopPropagation();
             onMenu();
           }}
-          className={`${buttonStyle} left-1/2 -translate-x-1/2`}
+          className={`${buttonClass} left-1/2 -translate-x-1/2`}
           style={{
-            top: '20px',
-            width: '60px',
+            top: `${EDGE_INSET}px`,
+            width: '64px',
             height: '40px',
-            color: COLOR_NORMAL,
           }}
         >
           <span
             style={{
-              fontFamily: 'Inter',
-              fontSize: '16px',
+              fontSize: '15px',
               fontWeight: 600,
-              letterSpacing: '0.05em', // Refined tracking
+              letterSpacing: '0.05em',
             }}
-            className="group-active:text-[#7C7A8D]"
           >
             MENU
           </span>
@@ -86,68 +82,64 @@ export const ClickWheel = React.memo<ClickWheelProps>(
 
         {/* PREV (Left) */}
         <button
+          type="button"
+          aria-label="Previous track"
           onClick={(e) => {
             e.stopPropagation();
             onPrev();
           }}
-          className={`${buttonStyle} top-1/2 -translate-y-1/2`}
+          className={`${buttonClass} top-1/2 -translate-y-1/2`}
           style={{
-            left: '20px',
+            left: `${EDGE_INSET}px`,
             width: '40px',
             height: '40px',
-            color: COLOR_NORMAL,
           }}
         >
-          <SkipBack
-            size={22}
-            fill="currentColor"
-            className="group-active:text-[#7C7A8D] transition-colors"
-          />
+          <SkipBack size={20} strokeWidth={2} fill="currentColor" />
         </button>
 
         {/* NEXT (Right) */}
         <button
+          type="button"
+          aria-label="Next track"
           onClick={(e) => {
             e.stopPropagation();
             onNext();
           }}
-          className={`${buttonStyle} top-1/2 -translate-y-1/2`}
+          className={`${buttonClass} top-1/2 -translate-y-1/2`}
           style={{
-            right: '20px',
+            right: `${EDGE_INSET}px`,
             width: '40px',
             height: '40px',
-            color: COLOR_NORMAL,
           }}
         >
-          <SkipForward
-            size={22}
-            fill="currentColor"
-            className="group-active:text-[#7C7A8D] transition-colors"
-          />
+          <SkipForward size={20} strokeWidth={2} fill="currentColor" />
         </button>
 
         {/* PLAY/PAUSE (Bottom) */}
         <button
+          type="button"
+          aria-label="Play or pause"
           onClick={(e) => {
             e.stopPropagation();
             onPlayPause();
           }}
-          className={`${buttonStyle} left-1/2 -translate-x-1/2 items-end gap-1`}
+          className={`${buttonClass} left-1/2 -translate-x-1/2`}
           style={{
-            top: '190px',
-            width: '60px',
+            bottom: `${EDGE_INSET}px`,
+            width: '64px',
             height: '40px',
-            color: COLOR_NORMAL,
           }}
         >
-          <div className="flex group-active:text-[#7C7A8D] transition-colors">
-            <Play size={16} fill="currentColor" />
-            <Pause size={16} fill="currentColor" className="-ml-1" />
+          <div className="flex items-center justify-center gap-0.5">
+            <Play size={14} strokeWidth={2} fill="currentColor" />
+            <Pause size={14} strokeWidth={2} fill="currentColor" />
           </div>
         </button>
 
-        {/* CENTER BUTTON (Select) - Inner Circle */}
+        {/* CENTER BUTTON (Select) */}
         <button
+          type="button"
           onPointerDown={(e) => {
             e.stopPropagation();
           }}
