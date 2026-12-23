@@ -17,8 +17,8 @@
 
   ![Version](https://img.shields.io/badge/version-2.0.0-blue?style=for-the-badge)
   ![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)
-  ![Last Commit](https://img.shields.io/github/last-commit/kwakhare5/Karan-s-Ipod?style=for-the-badge&color=orange)
-  ![Stars](https://img.shields.io/github/stars/kwakhare5/Karan-s-Ipod?style=for-the-badge&color=yellow)
+  ![Last Commit](https://img.shields.io/github/last-commit/kwakhare5/Karan-iPod?style=for-the-badge&color=orange)
+  ![Stars](https://img.shields.io/github/stars/kwakhare5/Karan-iPod?style=for-the-badge&color=yellow)
   ![Language](https://img.shields.io/badge/Language-TypeScript-3178c6?style=for-the-badge&logo=typescript&logoColor=white)
 
   <br/>
