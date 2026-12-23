@@ -1,7 +1,6 @@
 import React from 'react';
 import { useClickWheel } from '@shared/hooks/useClickWheel';
 import { CHASSIS_SPEC } from '@shared/chassis.constants';
-import { SkipBack, SkipForward, Play, Pause } from 'lucide-react';
 
 interface ClickWheelProps {
   onScroll: (direction: 'cw' | 'ccw') => void;
@@ -13,6 +12,31 @@ interface ClickWheelProps {
   enabled?: boolean;
 }
 
+/** Crisp solid hardware-style glyphs matched to MENU cap height (~14–16px). */
+const PrevGlyph = () => (
+  <svg width="20" height="12" viewBox="0 0 20 12" fill="currentColor" aria-hidden="true">
+    <rect x="0" y="1" width="2" height="10" rx="0.5" />
+    <path d="M10.5 1.2a.75.75 0 0 0-1.15-.63L2.6 5.37a.75.75 0 0 0 0 1.26l6.75 4.8a.75.75 0 0 0 1.15-.63V1.2Z" />
+    <path d="M19.5 1.2a.75.75 0 0 0-1.15-.63l-6.75 4.8a.75.75 0 0 0 0 1.26l6.75 4.8a.75.75 0 0 0 1.15-.63V1.2Z" />
+  </svg>
+);
+
+const NextGlyph = () => (
+  <svg width="20" height="12" viewBox="0 0 20 12" fill="currentColor" aria-hidden="true">
+    <rect x="18" y="1" width="2" height="10" rx="0.5" />
+    <path d="M.5 1.2A.75.75 0 0 1 1.65.57l6.75 4.8a.75.75 0 0 1 0 1.26l-6.75 4.8A.75.75 0 0 1 .5 10.8V1.2Z" />
+    <path d="M9.5 1.2a.75.75 0 0 1 1.15-.63l6.75 4.8a.75.75 0 0 1 0 1.26l-6.75 4.8A.75.75 0 0 1 9.5 10.8V1.2Z" />
+  </svg>
+);
+
+const PlayPauseGlyph = () => (
+  <svg width="20" height="12" viewBox="0 0 20 12" fill="currentColor" aria-hidden="true">
+    <path d="M1.2 1.15a.75.75 0 0 1 1.14-.64l7.2 4.85a.75.75 0 0 1 0 1.28l-7.2 4.85A.75.75 0 0 1 1.2 10.85V1.15Z" />
+    <rect x="12.5" y="1" width="2.4" height="10" rx="0.6" />
+    <rect x="16.6" y="1" width="2.4" height="10" rx="0.6" />
+  </svg>
+);
+
 export const ClickWheel = React.memo<ClickWheelProps>(
   ({ onScroll, onMenu, onSelect, onPlayPause, onNext, onPrev, enabled = true }) => {
     const { wheelRef, handleMouseDown, handleTouchStart } = useClickWheel({
@@ -23,13 +47,12 @@ export const ClickWheel = React.memo<ClickWheelProps>(
       enabled,
     });
 
-    // Classic iPod ClickWheel palette & 4px-grid dimensions
     const WHEEL_SIZE = CHASSIS_SPEC.wheelSize; // 252px
     const CENTER_SIZE = 88; // 82px ring width all around
-    const EDGE_INSET = 20; // Symmetrical inset on all 4 cardinal buttons
+    const EDGE_INSET = 20; // Symmetrical cardinal inset
 
     const buttonClass =
-      'absolute z-10 flex items-center justify-center group text-[#9F9DB0] active:text-[#7C7A8D] transition-colors duration-75 outline-none touch-manipulation cursor-pointer';
+      'absolute z-10 flex items-center justify-center text-[#9F9DB0] active:text-[#7C7A8D] transition-colors duration-75 outline-none touch-manipulation cursor-pointer';
 
     return (
       <div
@@ -65,15 +88,16 @@ export const ClickWheel = React.memo<ClickWheelProps>(
           className={`${buttonClass} left-1/2 -translate-x-1/2`}
           style={{
             top: `${EDGE_INSET}px`,
-            width: '64px',
+            width: '72px',
             height: '40px',
           }}
         >
           <span
             style={{
               fontSize: '15px',
-              fontWeight: 600,
-              letterSpacing: '0.05em',
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              lineHeight: 1,
             }}
           >
             MENU
@@ -91,11 +115,11 @@ export const ClickWheel = React.memo<ClickWheelProps>(
           className={`${buttonClass} top-1/2 -translate-y-1/2`}
           style={{
             left: `${EDGE_INSET}px`,
-            width: '40px',
-            height: '40px',
+            width: '44px',
+            height: '44px',
           }}
         >
-          <SkipBack size={20} strokeWidth={2} fill="currentColor" />
+          <PrevGlyph />
         </button>
 
         {/* NEXT (Right) */}
@@ -109,11 +133,11 @@ export const ClickWheel = React.memo<ClickWheelProps>(
           className={`${buttonClass} top-1/2 -translate-y-1/2`}
           style={{
             right: `${EDGE_INSET}px`,
-            width: '40px',
-            height: '40px',
+            width: '44px',
+            height: '44px',
           }}
         >
-          <SkipForward size={20} strokeWidth={2} fill="currentColor" />
+          <NextGlyph />
         </button>
 
         {/* PLAY/PAUSE (Bottom) */}
@@ -127,14 +151,11 @@ export const ClickWheel = React.memo<ClickWheelProps>(
           className={`${buttonClass} left-1/2 -translate-x-1/2`}
           style={{
             bottom: `${EDGE_INSET}px`,
-            width: '64px',
+            width: '72px',
             height: '40px',
           }}
         >
-          <div className="flex items-center justify-center gap-0.5">
-            <Play size={14} strokeWidth={2} fill="currentColor" />
-            <Pause size={14} strokeWidth={2} fill="currentColor" />
-          </div>
+          <PlayPauseGlyph />
         </button>
 
         {/* CENTER BUTTON (Select) */}

@@ -9,6 +9,40 @@ interface StatusBarProps {
   hasActiveTrack?: boolean;
 }
 
+const BatteryIcon: React.FC<{ level: number; isDark: boolean }> = ({ level, isDark }) => {
+  const clamped = Math.max(0, Math.min(100, level));
+  const fillWidth = Math.max(0, Math.round((clamped / 100) * 18));
+  const fillColor = clamped < 20 ? 'var(--apple-red)' : 'var(--apple-green)';
+  const strokeColor = isDark ? 'rgba(255, 255, 255, 0.5)' : 'rgba(0, 0, 0, 0.45)';
+
+  return (
+    <svg width="26" height="12" viewBox="0 0 26 12" fill="none" aria-label={`Battery ${clamped}%`}>
+      {/* Outer rounded shell */}
+      <rect
+        x="0.75"
+        y="0.75"
+        width="21.5"
+        height="10.5"
+        rx="2.5"
+        stroke={strokeColor}
+        strokeWidth="1.25"
+      />
+      {/* Proportional charge fill */}
+      <rect
+        x="2.5"
+        y="2.5"
+        width={fillWidth}
+        height="7"
+        rx="1.2"
+        fill={fillColor}
+        style={{ transition: 'width 0.35s ease, fill 0.35s ease' }}
+      />
+      {/* Terminal cap */}
+      <path d="M24 3.75v4.5a1.25 1.25 0 0 0 0-4.5Z" fill={strokeColor} />
+    </svg>
+  );
+};
+
 export const StatusBar: React.FC<StatusBarProps> = React.memo(
   ({
     title,
@@ -30,12 +64,11 @@ export const StatusBar: React.FC<StatusBarProps> = React.memo(
       return () => clearInterval(interval);
     }, []);
 
+    const isDark = theme === 'dark';
     const defaultLightBg = 'linear-gradient(180deg, #F0F0F0 0%, #C8C8C8 100%)';
     const defaultDarkBg = 'linear-gradient(180deg, #505050 0%, #292929 100%)';
-    const activeBackground = background || (theme === 'dark' ? defaultDarkBg : defaultLightBg);
-    const textColor = theme === 'dark' ? '#FFFFFF' : '#000000';
-    const batteryColor = batteryLevel < 20 ? 'var(--apple-red)' : 'var(--apple-green)';
-    const batteryBorder = theme === 'dark' ? 'rgba(255, 255, 255, 0.46)' : 'rgba(0, 0, 0, 0.46)';
+    const activeBackground = background || (isDark ? defaultDarkBg : defaultLightBg);
+    const textColor = isDark ? '#FFFFFF' : '#000000';
 
     return (
       <div
@@ -50,7 +83,7 @@ export const StatusBar: React.FC<StatusBarProps> = React.memo(
         {/* Left - Clock */}
         <div className="flex items-center h-full shrink-0" style={{ width: '68px' }}>
           <span
-            className="tabular-nums font-bold whitespace-nowrap"
+            className="tabular-nums font-bold whitespace-nowrap leading-none"
             style={{
               fontSize: '13px',
               color: textColor,
@@ -64,7 +97,7 @@ export const StatusBar: React.FC<StatusBarProps> = React.memo(
         {/* Center - Title */}
         <div className="flex-1 flex items-center justify-center h-full overflow-hidden px-1">
           <span
-            className="font-bold whitespace-nowrap overflow-hidden text-ellipsis"
+            className="font-bold whitespace-nowrap overflow-hidden text-ellipsis leading-none"
             style={{
               fontSize: '15px',
               color: textColor,
@@ -75,85 +108,52 @@ export const StatusBar: React.FC<StatusBarProps> = React.memo(
           </span>
         </div>
 
-        {/* Right - Equalizer indicator + Battery */}
+        {/* Right - Equalizer indicator + crisp SVG Battery */}
         <div
           className="flex justify-end items-center h-full shrink-0"
           style={{ width: '68px', gap: '8px' }}
         >
           <div
             className="flex items-center justify-center shrink-0"
-            style={{ width: '18px', height: '14px' }}
+            style={{ width: '18px', height: '12px' }}
           >
             <div className="flex items-center justify-center h-full" style={{ gap: '2px' }}>
               {isPlaying ? (
                 <>
                   <div
                     className="ipod-eq-bar ipod-eq-1"
-                    style={{ height: '6px', background: textColor }}
+                    style={{ height: '5px', background: textColor }}
                   />
                   <div
                     className="ipod-eq-bar ipod-eq-2"
-                    style={{ height: '10px', background: textColor }}
+                    style={{ height: '8px', background: textColor }}
                   />
                   <div
                     className="ipod-eq-bar ipod-eq-3"
-                    style={{ height: '14px', background: textColor }}
+                    style={{ height: '11px', background: textColor }}
                   />
                   <div
                     className="ipod-eq-bar ipod-eq-2"
-                    style={{ height: '10px', background: textColor }}
+                    style={{ height: '8px', background: textColor }}
                   />
                   <div
                     className="ipod-eq-bar ipod-eq-1"
-                    style={{ height: '6px', background: textColor }}
+                    style={{ height: '5px', background: textColor }}
                   />
                 </>
               ) : hasActiveTrack ? (
                 <>
-                  <div className="ipod-eq-bar" style={{ height: '6px', background: textColor }} />
-                  <div className="ipod-eq-bar" style={{ height: '10px', background: textColor }} />
-                  <div className="ipod-eq-bar" style={{ height: '14px', background: textColor }} />
-                  <div className="ipod-eq-bar" style={{ height: '10px', background: textColor }} />
-                  <div className="ipod-eq-bar" style={{ height: '6px', background: textColor }} />
+                  <div className="ipod-eq-bar" style={{ height: '5px', background: textColor }} />
+                  <div className="ipod-eq-bar" style={{ height: '8px', background: textColor }} />
+                  <div className="ipod-eq-bar" style={{ height: '11px', background: textColor }} />
+                  <div className="ipod-eq-bar" style={{ height: '8px', background: textColor }} />
+                  <div className="ipod-eq-bar" style={{ height: '5px', background: textColor }} />
                 </>
               ) : null}
             </div>
           </div>
 
-          {/* Battery Icon */}
-          <div className="flex items-center relative mr-1" style={{ height: '12px' }}>
-            <div
-              className="flex items-center box-border"
-              style={{
-                width: '24px',
-                height: '12px',
-                border: `1.5px solid ${batteryBorder}`,
-                borderRadius: '3px',
-                padding: '1.5px',
-              }}
-            >
-              <div
-                style={{
-                  width: `${Math.round(batteryLevel / 2) * 2}%`,
-                  height: '100%',
-                  background: batteryColor,
-                  borderRadius: '1px',
-                  transition: 'width 0.4s ease, background-color 0.4s ease',
-                }}
-              />
-            </div>
-            <div
-              style={{
-                position: 'absolute',
-                right: '-3px',
-                top: '3px',
-                width: '2px',
-                height: '6px',
-                background: batteryBorder,
-                borderRadius: '0 2px 2px 0',
-              }}
-            />
-          </div>
+          <BatteryIcon level={batteryLevel} isDark={isDark} />
         </div>
       </div>
     );

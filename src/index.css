@@ -1,12 +1,12 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Apple HIG Typography Stack — native SF Pro on iOS/macOS, clean system fallback elsewhere */
+  /* Apple HIG Typography Stack — native SF Pro on iOS/macOS, Inter geometric match on Windows/Linux */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue',
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Helvetica Neue',
     system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-display:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue',
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', 'Helvetica Neue',
     system-ui, sans-serif;
   --font-mono:
     'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
@@ -213,8 +213,18 @@ body {
   );
 }
 
-/* StatusBar Equalizer Animation */
+/* StatusBar Equalizer Animation (max 11px to match battery optical height) */
 @keyframes ipod-wave-1 {
+  0%,
+  100% {
+    height: 4px;
+  }
+  50% {
+    height: 8px;
+  }
+}
+
+@keyframes ipod-wave-2 {
   0%,
   100% {
     height: 6px;
@@ -224,23 +234,13 @@ body {
   }
 }
 
-@keyframes ipod-wave-2 {
-  0%,
-  100% {
-    height: 8px;
-  }
-  50% {
-    height: 12px;
-  }
-}
-
 @keyframes ipod-wave-3 {
   0%,
   100% {
-    height: 10px;
+    height: 7px;
   }
   50% {
-    height: 14px;
+    height: 11px;
   }
 }
 

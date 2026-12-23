@@ -187,7 +187,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     </div>
                     <div className="flex-1 flex flex-col justify-center min-w-0">
                       <div
-                        className={`font-semibold text-[15px] tracking-[-0.015em] truncate leading-tight ${
+                        className={`font-semibold text-[16px] tracking-[-0.015em] truncate leading-tight ${
                           active ? 'text-white' : 'text-[var(--apple-label)]'
                         }`}
                       >

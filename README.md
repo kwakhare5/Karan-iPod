@@ -119,18 +119,25 @@ flowchart LR
 ## 📁 Project Structure
 
 ```
-Karan-s-Ipod/
+Karan-iPod/
 │
-├── package.json              # Project manifest and scripts
+├── package.json                    # Frontend manifest (v2.0.0)
+├── vercel.json                     # Vercel SPA deployment config
+├── render.yaml                     # Render backend config
+├── backend/
+│   ├── server.py                   # Flask API (ytmusicapi search, playlists, library)
+│   └── requirements.txt            # Minimal Python dependencies
 ├── src/
-│   ├── components/
-│   │   └── ClickWheel.tsx    # ClickWheel logic and UI
-│   └── hooks/
-│       ├── useNavigation.ts  # Screen navigation logic
-│       └── useMusicPlayer.ts # Music playback state
-│
-├── screenshots/              # UI previews and icons
-└── README.md
+│   ├── App.tsx                     # Root app orchestration
+│   ├── index.css                   # Apple HIG design tokens & styles
+│   └── features/
+│       ├── navigation/             # MenuScreen, ScreenRouter, useNavigation
+│       ├── music/                  # NowPlayingScreen, SearchScreen, useMusicPlayer, useLibrary
+│       ├── extras/                 # Clock, Contacts, Notes hooks & editors
+│       ├── settings/               # Backlight, chassis color, location settings
+│       └── shared/                 # IPodChassis, chassis.constants, ClickWheel, StatusBar
+├── public/                         # Static JSON library & icons
+└── screenshots/                    # UI previews
 ```
 
 <br/>
@@ -149,8 +156,8 @@ Karan-s-Ipod/
 ### Step 1 — Clone
 
 ```bash
-git clone https://github.com/kwakhare5/Karan-s-Ipod.git
-cd Karan-s-Ipod
+git clone https://github.com/kwakhare5/Karan-iPod.git
+cd Karan-iPod
 ```
 
 ### Step 2 — Install Dependencies
@@ -158,7 +165,7 @@ cd Karan-s-Ipod
 Install both Node.js and Python dependencies.
 
 ```bash
-npm install && pip install -r requirements.txt
+npm install && pip install -r backend/requirements.txt
 ```
 
 ### Step 3 — Run Locally

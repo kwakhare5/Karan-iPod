@@ -124,8 +124,8 @@ export const MenuScreen: React.FC<MenuScreenProps> = React.memo(
                   </div>
                   {item.hasChevron && (
                     <ChevronRight
-                      size={18}
-                      strokeWidth={2.25}
+                      size={16}
+                      strokeWidth={2.5}
                       className={`shrink-0 ml-2 ${isSelected ? 'text-white' : 'text-[var(--apple-gray-3)]'}`}
                     />
                   )}

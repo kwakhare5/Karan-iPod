@@ -1,7 +1,0 @@
-- [x] Add `kill` and `save` scripts to `package.json`
-- [x] Initialize `walkthrough.md`
-- [x] Perform `@AUDIT` and create `AUDIT.md`
-- [x] Fix audit findings one by one (Silent Catches)
-- [x] Fix audit findings one by one (Rule-Compliant Comments)
-- [x] Standardize ClickWheel playback icons (Solid style using Phosphor)
-- [x] Final push to GitHub

@@ -236,7 +236,7 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({
           </div>
 
           {/* Controls row: shuffle · queue counter · heart · repeat */}
-          <div className="relative flex items-center justify-between mt-2.5 h-6">
+          <div className="relative flex items-center justify-between mt-2 h-8">
             <button
               type="button"
               aria-label="Toggle shuffle"
@@ -244,8 +244,9 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({
               style={{
                 ...btn,
                 color: isShuffled ? 'var(--apple-blue)' : 'var(--apple-gray)',
-                width: 24,
-                height: 24,
+                width: 32,
+                height: 32,
+                marginLeft: -8,
               }}
             >
               <Shuffle size={16} strokeWidth={2} />
@@ -255,7 +256,7 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({
               {queueIndex + 1} of {queueLength}
             </span>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1 -mr-2">
               <button
                 type="button"
                 aria-label="Toggle favorite"
@@ -263,8 +264,8 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({
                 style={{
                   ...btn,
                   color: isLiked ? 'var(--apple-red)' : 'var(--apple-gray)',
-                  width: 24,
-                  height: 24,
+                  width: 32,
+                  height: 32,
                 }}
               >
                 <Heart
@@ -280,8 +281,8 @@ export const NowPlayingScreen: React.FC<NowPlayingScreenProps> = ({
                 style={{
                   ...btn,
                   color: repeatMode !== 'off' ? 'var(--apple-blue)' : 'var(--apple-gray)',
-                  width: 24,
-                  height: 24,
+                  width: 32,
+                  height: 32,
                   position: 'relative',
                 }}
               >

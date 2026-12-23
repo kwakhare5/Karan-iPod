@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Track } from '@shared/types';
 import { searchSongs } from '@features/music/api/musicApi';
+import { useMediaSession } from './useMediaSession';
 
 // YouTube IFrame API types
 interface YTPlayerEvent {
@@ -473,64 +474,23 @@ export const useMusicPlayer = () => {
     });
   }, []);
 
-  // Sync track metadata and playback state with the OS lock screen / media keys
-  useEffect(() => {
-    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
-    if (!state.currentTrack) {
-      navigator.mediaSession.metadata = null;
-      navigator.mediaSession.playbackState = 'none';
-      return;
-    }
+  const handleMediaPlay = useCallback(() => {
+    ytPlayerRef.current?.playVideo?.();
+  }, []);
 
-    const artwork = state.currentTrack.thumbnailUrl
-      ? [{ src: state.currentTrack.thumbnailUrl, sizes: '512x512', type: 'image/jpeg' }]
-      : [];
+  const handleMediaPause = useCallback(() => {
+    ytPlayerRef.current?.pauseVideo?.();
+  }, []);
 
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: state.currentTrack.title,
-      artist: state.currentTrack.artist,
-      album: state.currentTrack.album || "Karan's iPod",
-      artwork,
-    });
-    navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
-  }, [state.currentTrack, state.isPlaying]);
-
-  useEffect(() => {
-    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
-    const ms = navigator.mediaSession;
-    const handlers: Array<[MediaSessionAction, MediaSessionActionHandler | null]> = [
-      ['play', () => ytPlayerRef.current?.playVideo?.()],
-      ['pause', () => ytPlayerRef.current?.pauseVideo?.()],
-      ['nexttrack', nextTrack],
-      ['previoustrack', prevTrack],
-      [
-        'seekto',
-        (details) => {
-          if (typeof details.seekTime === 'number') {
-            seekTo(details.seekTime);
-          }
-        },
-      ],
-    ];
-
-    for (const [action, handler] of handlers) {
-      try {
-        ms.setActionHandler(action, handler);
-      } catch {
-        // Ignore unsupported actions in older browsers
-      }
-    }
-
-    return () => {
-      for (const [action] of handlers) {
-        try {
-          ms.setActionHandler(action, null);
-        } catch {
-          // Ignore unsupported actions in older browsers
-        }
-      }
-    };
-  }, [nextTrack, prevTrack, seekTo]);
+  useMediaSession({
+    currentTrack: state.currentTrack,
+    isPlaying: state.isPlaying,
+    onPlay: handleMediaPlay,
+    onPause: handleMediaPause,
+    onNext: nextTrack,
+    onPrev: prevTrack,
+    onSeekTo: seekTo,
+  });
 
   return {
     ...state,

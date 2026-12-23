@@ -9,6 +9,7 @@ import { useSettings } from '@features/settings/hooks/useSettings';
 import { useBacklight, BACKLIGHT_OPTIONS } from '@features/settings/hooks/useBacklight';
 import { useContacts } from '@features/extras/hooks/useContacts';
 import { useNotes } from '@features/extras/hooks/useNotes';
+import { useExtrasForms } from '@features/extras/hooks/useExtrasForms';
 import { useMusicPlayer } from '@features/music/hooks/useMusicPlayer';
 import { ScreenRouter } from '@features/navigation/components/ScreenRouter';
 import { useLibrary } from '@features/music/hooks/useLibrary';
@@ -45,17 +46,20 @@ const App = () => {
     musicRef.current = music;
   });
 
-  const [selectedContact, setSelectedContact] = useState<string | null>(null);
-  const [selectedNote, setSelectedNote] = useState<string | null>(null);
-  const [contactForm, setContactForm] = useState({
-    firstName: '',
-    lastName: '',
-    phone: '',
-    email: '',
-  });
-  const [isEditingContact, setIsEditingContact] = useState(false);
-  const [noteForm, setNoteForm] = useState({ title: '', content: '' });
-  const [isEditingNote, setIsEditingNote] = useState(false);
+  const {
+    selectedContact,
+    setSelectedContact,
+    selectedNote,
+    setSelectedNote,
+    contactForm,
+    setContactForm,
+    isEditingContact,
+    setIsEditingContact,
+    noteForm,
+    setNoteForm,
+    isEditingNote,
+    setIsEditingNote,
+  } = useExtrasForms();
   const [locationInput, setLocationInput] = useState('');
 
   // -- Library State (from Hook) --
@@ -701,6 +705,12 @@ const App = () => {
     fetchLibrary,
     renamePlaylist,
     deletePlaylist,
+    setContactForm,
+    setIsEditingContact,
+    setSelectedContact,
+    setNoteForm,
+    setIsEditingNote,
+    setSelectedNote,
     playOrNavigate,
     music,
   ]);
