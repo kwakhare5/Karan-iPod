@@ -1,5 +1,6 @@
 import React from 'react';
 import { useClickWheel } from '@shared/hooks/useClickWheel';
+import { CHASSIS_SPEC } from '@shared/chassis.constants';
 import { SkipBack, SkipForward, Play, Pause } from 'lucide-react';
 
 interface ClickWheelProps {
@@ -25,8 +26,8 @@ export const ClickWheel = React.memo<ClickWheelProps>(
     // Colors from spec
     const COLOR_NORMAL = '#9F9DB0';
 
-    // Wheel dimensions from spec
-    const WHEEL_SIZE = 250;
+    // Wheel dimensions from shared chassis spec
+    const WHEEL_SIZE = CHASSIS_SPEC.wheelSize;
     const CENTER_SIZE = 90;
 
     // Common button styles

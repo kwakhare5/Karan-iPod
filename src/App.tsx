@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { MenuIDs, MenuItem, Track, MenuItemType } from '@shared/types';
 import { ROOT_MENUS, API_BASE_URL } from '@shared/constants';
 import { ClickWheel } from '@shared/components/ClickWheel';
+import { IPodChassis } from '@shared/components/IPodChassis';
+import { calculateChassisScale } from '@shared/chassis.constants';
 import { useNavigation } from '@features/navigation/hooks/useNavigation';
 import { useSettings } from '@features/settings/hooks/useSettings';
 import { useBacklight, BACKLIGHT_OPTIONS } from '@features/settings/hooks/useBacklight';
@@ -11,40 +13,13 @@ import { useMusicPlayer } from '@features/music/hooks/useMusicPlayer';
 import { ScreenRouter } from '@features/navigation/components/ScreenRouter';
 import { useLibrary } from '@features/music/hooks/useLibrary';
 
-const CHASSIS_GRADIENTS: Record<string, string> = {
-  silver: 'linear-gradient(197.05deg, #E2E2E2 3.73%, #AEAEAE 94.77%)',
-  blue: 'linear-gradient(197.05deg, #a1c4fd 3.73%, #5e99e8 94.77%)',
-  yellow: 'linear-gradient(197.05deg, #ffeb3b 3.73%, #fbc02d 94.77%)',
-  pink: 'linear-gradient(197.05deg, #ffcdd2 3.73%, #e57373 94.77%)',
-  red: 'linear-gradient(197.05deg, #ff5252 3.73%, #d32f2f 94.77%)',
-};
-
 const App = () => {
-  const calculateScale = () => {
-    if (typeof window === 'undefined') return 0.75;
-    const isMobile = window.innerWidth < 768;
-    // We use a larger padding on desktop (48) vs mobile (16) to ensure the
-    // iPod chassis has sufficient 'breathing room' on larger displays.
-    const padding = isMobile ? 16 : 48;
-
-    // Use visualViewport if available for more accurate mobile dimensions (accounts for keyboard/bars)
-    const viewWidth = window.visualViewport?.width || window.innerWidth;
-    const viewHeight = window.visualViewport?.height || window.innerHeight;
-
-    const wRatio = (viewWidth - padding) / 358;
-    const hRatio = (viewHeight - padding) / 700;
-
-    const maxScale = isMobile ? 0.95 : 1.2;
-    const minScale = 0.3; // Allow scaling down further if needed on very small devices
-    return Math.max(minScale, Math.min(maxScale, wRatio, hRatio));
-  };
-
-  const [scale, setScale] = useState(calculateScale);
+  const [scale, setScale] = useState(calculateChassisScale);
   const [isBooting, setIsBooting] = useState(true);
   const [serverStatus, setServerStatus] = useState<string>('');
 
   useEffect(() => {
-    const handleResize = () => setScale(calculateScale());
+    const handleResize = () => setScale(calculateChassisScale());
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
@@ -877,81 +852,24 @@ const App = () => {
 
   return (
     <div className="flex items-center justify-center min-h-dvh w-full p-4 overflow-hidden">
-      <div style={{ width: 358 * scale, height: 700 * scale, position: 'relative', flexShrink: 0 }}>
-        <div
-          className="relative bg-[#e3e3e3] rounded-[30px] shadow-2xl overflow-hidden border-4 border-[#d1d1d1]"
-          style={{
-            width: '358px',
-            height: '700px',
-            transform: `scale(${scale})`,
-            transformOrigin: 'top left',
-            transition: 'transform 0.1s ease-out',
-            background: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.15'/%3E%3C/svg%3E"), radial-gradient(18.13% 7.45% at 51.16% 64.58%, rgba(0, 0, 0, 0.1) 1.28%, rgba(0, 0, 0, 0) 87%), ${CHASSIS_GRADIENTS[chassisColor] || CHASSIS_GRADIENTS['silver']}`,
-            backgroundBlendMode: 'overlay, normal, normal',
-            boxShadow:
-              'inset 4px 4px 24px #FFFFFF, inset 0px 0px 32px rgba(233, 230, 224, 0.5), inset 8px -56px 100px rgba(46, 45, 45, 0.6)',
-          }}
-        >
-          <div
-            className="absolute overflow-hidden"
-            style={{
-              top: '22px',
-              left: '12px',
-              width: '310px',
-              height: '340px',
-              border: '8px solid #000000',
-              borderRadius: '5px',
-              background: '#000',
-              boxSizing: 'content-box',
-            }}
-          >
-            <div className="w-full h-full relative bg-white flex flex-col text-black">
-              {ScreenComponent}
-              {!isBooting && (
-                <div
-                  className="absolute inset-0 pointer-events-none z-50"
-                  style={{
-                    background:
-                      'conic-gradient(from 227.11deg at 67.66% 38.91%, #FFFFFF 0deg, rgba(255, 255, 255, 0) 360deg)',
-                    backgroundBlendMode: 'lighten',
-                    opacity: 0.1,
-                    borderRadius: '4px',
-                  }}
-                />
-              )}
-              {isDimmed && (
-                <div
-                  className="absolute inset-0 z-60 pointer-events-none"
-                  style={{
-                    background: 'rgba(0,0,0,0.7)',
-                    transition: 'opacity 0.5s ease',
-                    borderRadius: '4px',
-                  }}
-                />
-              )}
-            </div>
-          </div>
-          <div
-            className="absolute"
-            style={{
-              top: '412px',
-              left: '50px',
-              width: '250px',
-              height: '250px',
-            }}
-          >
-            <ClickWheel
-              onScroll={handleScroll}
-              onMenu={handleBack}
-              onSelect={handleMenuSelect}
-              onPlayPause={handlePlayPause}
-              onNext={handleNext}
-              onPrev={handlePrev}
-              enabled={true}
-            />
-          </div>
-        </div>
-      </div>
+      <IPodChassis
+        color={chassisColor}
+        scale={scale}
+        isBooting={isBooting}
+        isDimmed={isDimmed}
+        screen={ScreenComponent}
+        wheel={
+          <ClickWheel
+            onScroll={handleScroll}
+            onMenu={handleBack}
+            onSelect={handleMenuSelect}
+            onPlayPause={handlePlayPause}
+            onNext={handleNext}
+            onPrev={handlePrev}
+            enabled={true}
+          />
+        }
+      />
     </div>
   );
 };
